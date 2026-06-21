@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Momentum — Interactive Product Tour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --blue:#2563eb;
+    --blue-dark:#1d4ed8;
+    --ink:#0f172a;
+    --slate:#475569;
+    --muted:#94a3b8;
+    --line:#e9edf4;
+    --canvas:#eef2f9;
+    --card:#ffffff;
+    --green:#16a34a;
+    --amber:#e08a0b;
+    --amber-soft:#fef6e7;
+    --red:#ef4444;
+    --violet:#8b5cf6;
+    --teal:#14b8a6;
+    --pink:#ec4899;
+    --shadow:0 18px 40px -22px rgba(15,23,42,.45);
+    --shadow-sm:0 6px 18px -10px rgba(15,23,42,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Inter',system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #dbe6ff 0%, transparent 55%),
+      radial-gradient(1000px 600px at 110% 10%, #e7defb 0%, transparent 50%),
+      var(--canvas);
+    min-height:100%;
+    display:flex;flex-direction:column;align-items:center;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,.brandfont{font-family:'Plus Jakarta Sans','Inter',sans-serif}
+
+  /* ---------- Stage ---------- */
+  .stage{
+    width:100%;max-width:1180px;
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+    padding:16px 22px 0;
+  }
+  .slide{display:none;width:100%;overflow:hidden}
+  .slide.active{display:block;animation:fade .45s ease}
+  .fit{transform-origin:top center;will-change:transform}
+  @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- Browser frame ---------- */
+  .frame{
+    background:var(--card);border-radius:16px;overflow:hidden;
+    box-shadow:var(--shadow);border:1px solid var(--line);
+  }
+  .frame-bar{
+    display:flex;align-items:center;gap:8px;
+    padding:11px 14px;background:#f4f6fb;border-bottom:1px solid var(--line);
+  }
+  .dot{width:11px;height:11px;border-radius:50%}
+  .dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+  .urlbar{
+    margin-left:10px;flex:1;background:#fff;border:1px solid var(--line);
+    border-radius:8px;padding:5px 12px;font-size:12.5px;color:var(--muted);
+    display:flex;align-items:center;gap:7px;max-width:430px;
+  }
+  .urlbar .lock{color:var(--green);font-size:11px}
+
+  /* ---------- App top nav ---------- */
+  .appnav{
+    display:flex;align-items:center;gap:6px;
+    padding:12px 18px;border-bottom:1px solid var(--line);
+    background:rgba(255,255,255,.85);backdrop-filter:blur(6px);
+  }
+  .navlink{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--slate);padding:8px 13px;border-radius:9px;white-space:nowrap}
+  .navlink .ic{width:15px;height:15px;opacity:.8}
+  .navlink.active{background:var(--blue);color:#fff}
+  .navlink.warn{color:#dc2626}
+  .badge{background:#dc2626;color:#fff;font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;margin-left:2px}
+  .navspacer{flex:1}
+  .bell{position:relative;color:var(--slate);font-size:17px}
+  .bell .b2{position:absolute;top:-6px;right:-7px;background:var(--blue);color:#fff;font-size:9.5px;font-weight:700;border-radius:999px;padding:0 5px}
+  .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#6366f1);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px}
+  .who{font-size:13px;font-weight:700;line-height:1.15}
+  .who span{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+
+  /* ---------- App body ---------- */
+  .appbody{padding:22px 26px 26px;background:linear-gradient(180deg,#fbfcfe,#f7f9fd)}
+  .apphead{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+  .apphead h2{font-size:23px;font-weight:800;letter-spacing:-.3px}
+  .apphead .sub{color:var(--slate);font-size:13.5px;margin-top:3px}
+  .toolbtn{font-size:12.5px;font-weight:600;color:var(--slate);background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 13px;display:inline-flex;gap:7px;align-items:center}
+  .pillsel{font-size:12.5px;font-weight:600;color:var(--slate);background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 13px}
+
+  /* KPI cards */
+  .kpis{display:grid;gap:14px;margin-top:18px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 17px;box-shadow:var(--shadow-sm)}
+  .kpi .lbl{font-size:12px;font-weight:600;color:var(--slate);text-transform:uppercase;letter-spacing:.04em;display:flex;justify-content:space-between;align-items:center}
+  .kpi .val{font-size:30px;font-weight:800;letter-spacing:-.5px;margin-top:6px;font-family:'Plus Jakarta Sans'}
+  .kpi .note{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .kpi.tint-blue{background:linear-gradient(180deg,#eff5ff,#fff)}
+  .kpi.tint-amber{background:linear-gradient(180deg,#fff7e9,#fff);border-color:#f6e2bd}
+  .kpi.tint-green{background:linear-gradient(180deg,#eefaf1,#fff)}
+  .kpi.tint-violet{background:linear-gradient(180deg,#f3effd,#fff)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+  .chip{font-size:11px;font-weight:600;background:#eef2fb;color:#33415a;border-radius:999px;padding:3px 9px}
+
+  .searchbar{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 15px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:9px}
+
+  .secline{display:flex;align-items:center;gap:10px;margin:22px 0 12px;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  .secline .count{background:#e6ecf7;color:#3b4a63;border-radius:6px;padding:1px 8px;font-size:11px}
+
+  /* board grid cards */
+  .boards{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+  .bcard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:11px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;box-shadow:var(--shadow-sm)}
+  .bcard .nm{font-size:13.5px;font-weight:700}
+  .bcard .ty{font-size:11px;color:var(--muted);margin-top:2px}
+  .bcard .ct{text-align:right}
+  .bcard .ct b{font-size:20px;font-weight:800;font-family:'Plus Jakarta Sans'}
+  .bcard .ct span{display:block;font-size:10.5px;color:var(--muted)}
+
+  /* table */
+  .tbl{margin-top:6px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .tband{background:var(--blue);color:#fff;font-weight:700;font-size:13.5px;padding:11px 16px;display:flex;justify-content:space-between;align-items:center}
+  .tband .cnt{background:rgba(255,255,255,.22);border-radius:7px;padding:2px 10px;font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  thead th{text-align:left;color:var(--slate);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding:10px 12px;background:#f7f9fd;border-bottom:1px solid var(--line);white-space:nowrap}
+  tbody td{padding:11px 12px;border-bottom:1px solid #f1f4f9;white-space:nowrap}
+  tbody tr:last-child td{border-bottom:none}
+  .addr{color:var(--blue);font-weight:600}
+  .stat{display:inline-block;font-size:11px;font-weight:700;color:#fff;border-radius:7px;padding:4px 11px}
+  .s-track{background:var(--amber)}
+  .s-nts{background:#1e3a8a}
+  .s-complete{background:var(--green)}
+  .s-incomplete{background:#e0a020}
+  .s-cash{background:#38bdf8}
+  .muted{color:var(--muted)}
+
+  /* reporting layout */
+  .repwrap{display:grid;grid-template-columns:188px 1fr;gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
+  .reprail{background:#fbfcfe;border-right:1px solid var(--line);padding:16px 12px}
+  .reprail .grp{font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.08em;margin:14px 6px 6px}
+  .reprail .grp:first-child{margin-top:0}
+  .repitem{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--slate);padding:8px 9px;border-radius:8px}
+  .repitem.active{background:#e9f0ff;color:var(--blue-dark)}
+  .repitem .dotk{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+  .repitem.active .dotk{background:var(--blue)}
+  .repmain{padding:20px 22px}
+  .charts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+  .chartcard{border:1px solid var(--line);border-radius:13px;padding:15px;background:#fff;box-shadow:var(--shadow-sm)}
+  .chartcard h4{font-size:13px;font-weight:700;margin-bottom:12px}
+  .pie{width:135px;height:135px;border-radius:50%;margin:0 auto;position:relative}
+  .pie::after{content:"";position:absolute;inset:30px;background:#fff;border-radius:50%}
+  .legend{margin-top:13px;display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:10.5px;color:var(--slate)}
+  .legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+  /* invoicing */
+  .tabs{display:flex;gap:6px;margin-top:16px}
+  .tab{font-size:12.5px;font-weight:600;color:var(--slate);padding:9px 15px;border-radius:9px;border:1px solid var(--line);background:#fff}
+  .tab.active{background:#eaf1ff;color:var(--blue-dark);border-color:#cfe0ff}
+  .filters{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+  .invband{margin-top:18px;border:1px solid #f3d9a6;background:linear-gradient(180deg,#fff8ec,#fff);border-radius:13px;overflow:hidden}
+  .invband .top{display:flex;justify-content:space-between;align-items:center;padding:14px 17px;gap:12px;flex-wrap:wrap}
+  .invband .ttl{font-size:15px;font-weight:800;color:#b46a00;display:flex;align-items:center;gap:10px}
+  .invband .ttl .pc{background:#fbe3b3;color:#8a5300;border-radius:999px;padding:2px 11px;font-size:12px;font-weight:700}
+  .invband .amt{font-size:14px;font-weight:700}
+  .invband .amt span{color:var(--muted);font-weight:500;font-size:12.5px}
+  .invrow{display:flex;justify-content:space-between;align-items:center;padding:12px 17px;border-top:1px solid #f5e6c6;background:rgba(255,255,255,.6);font-size:13px}
+  .invrow .nm{font-weight:600;display:flex;align-items:center;gap:9px}
+  .invrow .rt{display:flex;align-items:center;gap:18px}
+  .invrow .pp{color:var(--muted);font-size:12px}
+  .btn-primary{background:var(--blue);color:#fff;border:none;border-radius:9px;padding:9px 15px;font-size:12.5px;font-weight:700;display:inline-flex;gap:8px;align-items:center;cursor:default}
+  .btn-green{background:var(--green);color:#fff;border:none;border-radius:9px;padding:9px 14px;font-size:12.5px;font-weight:700;display:inline-flex;gap:7px;align-items:center}
+  .btn-violet{background:#7c3aed;color:#fff;border:none;border-radius:9px;padding:9px 14px;font-size:12.5px;font-weight:700;display:inline-flex;gap:7px;align-items:center}
+  .logoblk{width:54px;height:54px;border-radius:12px;background:linear-gradient(135deg,#7f1d1d,#b91c1c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;letter-spacing:.5px}
+
+  /* caption */
+  .caption{max-width:880px;margin:20px auto 0;text-align:center}
+  .caption .eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+  .caption h3{font-size:25px;font-weight:800;letter-spacing:-.4px;margin:7px 0 8px}
+  .caption p{font-size:15.5px;line-height:1.55;color:var(--slate)}
+
+  /* ---------- Splash slides ---------- */
+  .splash{
+    border-radius:20px;padding:70px 56px;color:#fff;position:relative;overflow:hidden;
+    background:
+      radial-gradient(700px 360px at 12% 0%, rgba(255,255,255,.16), transparent 60%),
+      linear-gradient(135deg,#1e3a8a 0%,#2563eb 48%,#6d28d9 100%);
+    box-shadow:var(--shadow);
+  }
+  .splash .wordmark{display:flex;align-items:center;gap:11px;font-family:'Plus Jakarta Sans';font-weight:800;font-size:20px;letter-spacing:-.2px}
+  .markdot{width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:16px}
+  .splash h1{font-size:46px;line-height:1.08;font-weight:800;letter-spacing:-1px;margin:30px 0 16px;max-width:760px}
+  .splash .lead{font-size:18px;line-height:1.55;color:#dbe6ff;max-width:620px}
+  .splash .startbtn{margin-top:34px;background:#fff;color:var(--blue-dark);border:none;border-radius:12px;padding:15px 26px;font-size:15px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:10px;box-shadow:0 12px 26px -12px rgba(0,0,0,.5);transition:transform .15s}
+  .splash .startbtn:hover{transform:translateY(-2px)}
+  .splash .hint{margin-top:18px;font-size:12.5px;color:#b9caf5}
+  .replacing{margin-top:26px;display:flex;gap:10px;flex-wrap:wrap}
+  .replacing .x{font-size:12.5px;font-weight:600;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:6px 13px}
+
+  .valgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:38px}
+  .valcard{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:18px}
+  .valcard .vi{font-size:22px}
+  .valcard h4{font-size:15px;font-weight:700;margin:10px 0 5px}
+  .valcard p{font-size:12.5px;color:#cdddf9;line-height:1.45}
+  .cta-row{margin-top:36px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .cta-row .book{background:#fff;color:var(--blue-dark);border:none;border-radius:12px;padding:14px 24px;font-size:15px;font-weight:800;cursor:pointer}
+  .cta-row .contact{font-size:14px;color:#dbe6ff}
+
+  /* ---------- Control bar ---------- */
+  .controls{
+    position:fixed;bottom:0;left:0;right:0;z-index:40;
+    display:flex;align-items:center;justify-content:center;gap:18px;
+    padding:14px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+  }
+  .nav-btn{
+    background:#fff;border:1px solid var(--line);border-radius:10px;
+    padding:10px 18px;font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;
+    display:inline-flex;align-items:center;gap:8px;transition:all .15s;box-shadow:var(--shadow-sm);
+  }
+  .nav-btn:hover:not(:disabled){border-color:var(--blue);color:var(--blue)}
+  .nav-btn:disabled{opacity:.4;cursor:not-allowed}
+  .nav-btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .nav-btn.primary:hover{background:var(--blue-dark);color:#fff}
+  .dots{display:flex;gap:9px;align-items:center}
+  .pdot{width:9px;height:9px;border-radius:50%;background:#cbd5e1;cursor:pointer;transition:all .2s}
+  .pdot.on{background:var(--blue);width:26px;border-radius:999px}
+  .stepcount{font-size:12.5px;font-weight:600;color:var(--muted);min-width:46px;text-align:center}
+  .fs-btn{position:fixed;top:16px;right:18px;z-index:41;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:12px;font-weight:600;color:var(--slate);cursor:pointer;backdrop-filter:blur(6px)}
+
+  @media (max-width:880px){
+    .boards,.charts,.valgrid{grid-template-columns:1fr 1fr}
+    .repwrap{grid-template-columns:1fr}
+    .reprail{display:none}
+    .splash h1{font-size:32px}
+    .who{display:none}
+  }
+</style>
+</head>
+<body>
+
+<button class="fs-btn" onclick="toggleFs()">⛶ Full screen</button>
+
+<div class="stage">
+
+  <!-- ============ STEP 0 — INTRO ============ -->
+  <section class="slide active" data-step="0">
+    <div class="splash">
+      <div class="wordmark"><span class="markdot">◆</span> Momentum</div>
+      <h1>The complete sales‑progression platform.</h1>
+      <p class="lead">Run every property sale from instruction to completion in one system — built specifically for sales progression, not bent out of a generic tool.</p>
+      <div class="replacing">
+        <span class="x">✕ Monday.com</span>
+        <span class="x">✕ Spreadsheets</span>
+        <span class="x">✕ Chasing emails</span>
+        <span class="x">✕ Manual invoicing</span>
+      </div>
+      <button class="startbtn" onclick="next()">Start the tour →</button>
+      <div class="hint">Tip: use your ← → arrow keys, or the buttons below.</div>
+    </div>
+  </section>
+
+  <!-- ============ STEP 1 — DASHBOARD ============ -->
+  <section class="slide" data-step="1">
+    <div class="frame">
+      <div class="frame-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <div class="urlbar"><span class="lock">🔒</span> app.momentum.co.uk/dashboard</div>
+      </div>
+      <div class="appnav">
+        <span class="navlink active">▦ Boards</span>
+        <span class="navlink">▤ Reporting Console</span>
+        <span class="navlink">🧾 Invoice Management</span>
+        <span class="navlink warn">⚠ Action Required <span class="badge">7</span></span>
+        <span class="navspacer"></span>
+        <span class="bell">🔔<span class="b2">2</span></span>
+        <span class="avatar">AM</span>
+        <span class="who">Alex Morgan<span>Administrator</span></span>
+      </div>
+      <div class="appbody">
+        <div class="apphead">
+          <div>
+            <h2>Welcome back, Alex</h2>
+            <div class="sub">Select a board to get started.</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span class="pillsel">All Progressors ▾</span>
+            <span class="toolbtn">⟳ Refresh</span>
+          </div>
+        </div>
+
+        <div class="kpis" style="grid-template-columns:1.6fr 1fr">
+          <div class="kpi tint-blue">
+            <div class="lbl">Live Pipeline <span>📈</span></div>
+            <div class="val">422</div>
+            <div class="chips">
+              <span class="chip">Stuck 8</span>
+              <span class="chip">Tracking 326</span>
+              <span class="chip">C.T.E. 54</span>
+              <span class="chip">Ready / Awaiting Chain 12</span>
+              <span class="chip">Onboarding 22</span>
+            </div>
+          </div>
+          <div class="kpi tint-amber">
+            <div class="lbl">Exchanges (Month) <span>🏅</span></div>
+            <div class="val">49</div>
+            <div class="note">Completed exchanges this month</div>
+          </div>
+        </div>
+
+        <div class="searchbar">🔍 Search all boards — address, contact name, email, phone, status…</div>
+
+        <div class="secline">Active Boards <span class="count">33</span></div>
+        <div class="boards">
+          <div class="bcard"><div><div class="nm">Hamilton &amp; Co (Cardiff)</div><div class="ty">Estate Agency (Standard)</div></div><div class="ct"><b>31</b><span>active</span></div></div>
+          <div class="bcard"><div><div class="nm">Bluebell Estates</div><div class="ty">Estate Agency (Standard)</div></div><div class="ct"><b>8</b><span>active</span></div></div>
+          <div class="bcard"><div><div class="nm">Northgate Property</div><div class="ty">Estate Agency (Standard)</div></div><div class="ct"><b>27</b><span>active</span></div></div>
+          <div class="bcard"><div><div class="nm">Castle &amp; Crowne</div><div class="ty">Estate Agency (Standard)</div></div><div class="ct"><b>14</b><span>active</span></div></div>
+          <div class="bcard"><div><div class="nm">Meridian Homes</div><div class="ty">Estate Agency (Standard)</div></div><div class="ct"><b>38</b><span>active</span></div></div>
+          <div class="bcard"><div><div class="nm">Harbourside Lettings</div><div class="ty">Auction (Standard)</div></div><div class="ct"><b>5</b><span>active</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <div class="eyebrow">The home screen</div>
+      <h3>Your whole operation, the moment you log in</h3>
+      <p>One live view of every board, every client and every active sale — with the day's priorities surfaced automatically. No more switching between spreadsheets, inboxes and a tool that was never built for property.</p>
+    </div>
+  </section>
+
+  <!-- ============ STEP 2 — BOARD ============ -->
+  <section class="slide" data-step="2">
+    <div class="frame">
+      <div class="frame-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <div class="urlbar"><span class="lock">🔒</span> app.momentum.co.uk/boards/hamilton-co</div>
+      </div>
+      <div class="appnav">
+        <span class="navlink active">▦ Boards</span>
+        <span class="navlink">▤ Reporting Console</span>
+        <span class="navlink">🧾 Invoice Management</span>
+        <span class="navlink warn">⚠ Action Required <span class="badge">7</span></span>
+        <span class="navspacer"></span>
+        <span class="bell">🔔</span>
+        <span class="avatar">AM</span>
+        <span class="who">Alex Morgan<span>Administrator</span></span>
+      </div>
+      <div class="appbody">
+        <div class="apphead" style="align-items:center">
+          <h2>Hamilton &amp; Co (Cardiff)</h2>
+          <div style="display:flex;gap:9px;align-items:center;flex-wrap:wrap">
+            <span class="btn-green">⤓ Export to Excel</span>
+            <span class="btn-violet">✦ Board Summary · Agent Update</span>
+            <span class="btn-primary">＋ Add Property</span>
+          </div>
+        </div>
+
+        <div class="kpis" style="grid-template-columns:repeat(5,1fr);margin-top:16px">
+          <div class="kpi"><div class="lbl">Pipeline</div><div class="val" style="font-size:26px">31</div></div>
+          <div class="kpi tint-amber"><div class="lbl">Exchanged</div><div class="val" style="font-size:26px">5</div><div class="note">last 30 days</div></div>
+          <div class="kpi tint-green"><div class="lbl">Completed</div><div class="val" style="font-size:26px">5</div><div class="note">last 30 days</div></div>
+          <div class="kpi"><div class="lbl">Fallthrough</div><div class="val" style="font-size:26px">1</div><div class="note">last 30 days</div></div>
+          <div class="kpi tint-blue"><div class="lbl">Avg Days to Exchange</div><div class="val" style="font-size:26px">101</div><div class="note">FH 103 · LH 85</div></div>
+        </div>
+
+        <div class="searchbar" style="margin-top:16px">🔍 Search all fields — address, phone number, name, tenure, keyword…</div>
+
+        <div class="tbl">
+          <div class="tband"><span>▾ Live Pipeline</span><span class="cnt">31</span></div>
+          <table>
+            <thead><tr>
+              <th>Address</th><th>SP Owner</th><th>SP Status</th><th>Age</th><th>Tenure</th><th>MOS Received</th><th>Buyer Type</th><th>Chain Status</th>
+            </tr></thead>
+            <tbody>
+              <tr><td class="addr">14 Oakwood Avenue, Cardiff, CF14 2EX</td><td>Sarah Mitchell</td><td><span class="stat s-track">Tracking</span></td><td>0d</td><td>F/H</td><td>19 Jun 2026</td><td><span class="stat s-nts">NTS</span></td><td><span class="stat s-incomplete">Incomplete</span></td></tr>
+              <tr><td class="addr">3 Heol Las, Cardiff, CF23 6QR</td><td>Sarah Mitchell</td><td><span class="stat s-track">Tracking</span></td><td>2d</td><td>L/H</td><td>19 Jun 2026</td><td><span class="stat s-nts">NTS</span></td><td><span class="stat s-complete">Complete</span></td></tr>
+              <tr><td class="addr">28 Cathedral Road, Cardiff, CF11 9LJ</td><td>James Carter</td><td><span class="stat s-track">Tracking</span></td><td>6d</td><td>F/H</td><td>15 Jun 2026</td><td><span class="stat s-nts">NTS</span></td><td><span class="stat s-cash">Cash Buyer</span></td></tr>
+              <tr><td class="addr">7 Mackintosh Place, Cardiff, CF24 4RP</td><td>Emma Brooks</td><td><span class="stat s-track">Tracking</span></td><td>6d</td><td>L/H</td><td>15 Jun 2026</td><td><span class="stat s-nts">NTS</span></td><td><span class="stat s-complete">Complete</span></td></tr>
+              <tr><td class="addr">12 Pen‑y‑lan Road, Cardiff, CF23 5HW</td><td>Sarah Mitchell</td><td><span class="stat s-track">Tracking</span></td><td>12d</td><td>L/H</td><td>09 Jun 2026</td><td><span class="stat s-nts">NTS</span></td><td><span class="stat s-complete">Complete</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <div class="eyebrow">The property board</div>
+      <h3>Every case, fully progressed in one place</h3>
+      <p>Each sale tracked from memorandum of sale to completion — with live status, chain progress, tenure, mortgage offer and automatic ageing. Your progressors always know exactly what needs chasing, and so do you.</p>
+    </div>
+  </section>
+
+  <!-- ============ STEP 3 — REPORTING ============ -->
+  <section class="slide" data-step="3">
+    <div class="frame">
+      <div class="frame-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <div class="urlbar"><span class="lock">🔒</span> app.momentum.co.uk/reporting</div>
+      </div>
+      <div class="appnav">
+        <span class="navlink">▦ Boards</span>
+        <span class="navlink active">▤ Reporting Console</span>
+        <span class="navlink">🧾 Invoice Management</span>
+        <span class="navlink warn">⚠ Action Required <span class="badge">7</span></span>
+        <span class="navspacer"></span>
+        <span class="bell">🔔</span>
+        <span class="avatar">AM</span>
+        <span class="who">Alex Morgan<span>Administrator</span></span>
+      </div>
+      <div class="appbody" style="padding:18px">
+        <div class="repwrap">
+          <div class="reprail">
+            <div class="grp">OVERVIEW</div>
+            <div class="repitem active"><span class="dotk"></span> Business Dashboard</div>
+            <div class="grp">PIPELINE</div>
+            <div class="repitem"><span class="dotk"></span> Pipeline Distribution</div>
+            <div class="repitem"><span class="dotk"></span> Aged Pipeline</div>
+            <div class="repitem"><span class="dotk"></span> Capacity Planning</div>
+            <div class="grp">PERFORMANCE</div>
+            <div class="repitem"><span class="dotk"></span> Time to Exchange</div>
+            <div class="repitem"><span class="dotk"></span> Fallthrough Rate</div>
+            <div class="repitem"><span class="dotk"></span> Traffic Light Status</div>
+            <div class="repitem"><span class="dotk"></span> Associate Performance</div>
+            <div class="grp">FINANCIAL</div>
+            <div class="repitem"><span class="dotk"></span> Monthly Revenue</div>
+            <div class="repitem"><span class="dotk"></span> Invoice Summary</div>
+          </div>
+          <div class="repmain">
+            <h2 style="font-size:21px;font-weight:800">Business Dashboard</h2>
+            <div class="sub" style="color:var(--slate);font-size:13px;margin-top:3px">Current snapshot across 42 active boards · live</div>
+
+            <div class="kpis" style="grid-template-columns:repeat(5,1fr);margin-top:16px">
+              <div class="kpi tint-blue"><div class="lbl">Live Pipeline</div><div class="val" style="font-size:24px">422</div><div class="note">active properties</div></div>
+              <div class="kpi"><div class="lbl">Fallthroughs</div><div class="val" style="font-size:24px">188</div><div class="note">withdrawn / cancelled</div></div>
+              <div class="kpi tint-green"><div class="lbl">Exch &amp; Comp</div><div class="val" style="font-size:24px">434</div><div class="note">exchanged + completed</div></div>
+              <div class="kpi tint-violet"><div class="lbl">Pipeline Gross</div><div class="val" style="font-size:22px">£127,643</div><div class="note">total fees in pipeline</div></div>
+              <div class="kpi tint-amber"><div class="lbl">Banked Sales</div><div class="val" style="font-size:22px">£132,788</div><div class="note">exchanged + completed fees</div></div>
+            </div>
+
+            <div class="charts">
+              <div class="chartcard">
+                <h4>Live Case Volume by Progressor</h4>
+                <div class="pie" style="background:conic-gradient(#2563eb 0 22.7%,#ef4444 22.7% 44.1%,#22c55e 44.1% 60.2%,#f59e0b 60.2% 75.4%,#8b5cf6 75.4% 89.3%,#14b8a6 89.3% 95.7%,#ec4899 95.7% 100%)"></div>
+                <div class="legend">
+                  <span><i style="background:#2563eb"></i>Sarah M: 96</span><span><i style="background:#ef4444"></i>James C: 90</span>
+                  <span><i style="background:#22c55e"></i>Emma B: 68</span><span><i style="background:#f59e0b"></i>Daniel R: 64</span>
+                  <span><i style="background:#8b5cf6"></i>Olivia S: 59</span><span><i style="background:#14b8a6"></i>Tom H: 27</span>
+                </div>
+              </div>
+              <div class="chartcard">
+                <h4>Fallthroughs by Progressor</h4>
+                <div class="pie" style="background:conic-gradient(#2563eb 0 27%,#ef4444 27% 46%,#22c55e 46% 60%,#f59e0b 60% 73%,#8b5cf6 73% 84%,#14b8a6 84% 94%,#ec4899 94% 100%)"></div>
+                <div class="legend">
+                  <span><i style="background:#2563eb"></i>Sarah M: 50</span><span><i style="background:#ef4444"></i>James C: 36</span>
+                  <span><i style="background:#22c55e"></i>Emma B: 26</span><span><i style="background:#f59e0b"></i>Daniel R: 17</span>
+                  <span><i style="background:#8b5cf6"></i>Olivia S: 15</span><span><i style="background:#14b8a6"></i>Tom H: 12</span>
+                </div>
+              </div>
+              <div class="chartcard">
+                <h4>Exchanges &amp; Completions</h4>
+                <div class="pie" style="background:conic-gradient(#2563eb 0 26%,#ef4444 26% 49%,#22c55e 49% 66%,#f59e0b 66% 77%,#8b5cf6 77% 88%,#14b8a6 88% 95%,#ec4899 95% 100%)"></div>
+                <div class="legend">
+                  <span><i style="background:#2563eb"></i>Sarah M: 117</span><span><i style="background:#ef4444"></i>James C: 98</span>
+                  <span><i style="background:#22c55e"></i>Emma B: 75</span><span><i style="background:#f59e0b"></i>Daniel R: 46</span>
+                  <span><i style="background:#8b5cf6"></i>Olivia S: 25</span><span><i style="background:#14b8a6"></i>Tom H: 19</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <div class="eyebrow">The reporting console</div>
+      <h3>Know your numbers — without building a single report</h3>
+      <p>Live pipeline value, banked revenue, fallthrough rates, time‑to‑exchange and per‑progressor performance, all updated in real time. A dozen reports your team would otherwise stitch together by hand, ready the instant you need them.</p>
+    </div>
+  </section>
+
+  <!-- ============ STEP 4 — INVOICING ============ -->
+  <section class="slide" data-step="4">
+    <div class="frame">
+      <div class="frame-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <div class="urlbar"><span class="lock">🔒</span> app.momentum.co.uk/invoicing</div>
+      </div>
+      <div class="appnav">
+        <span class="navlink">▦ Boards</span>
+        <span class="navlink">▤ Reporting Console</span>
+        <span class="navlink active">🧾 Invoice Management</span>
+        <span class="navlink warn">⚠ Action Required <span class="badge">7</span></span>
+        <span class="navspacer"></span>
+        <span class="bell">🔔</span>
+        <span class="avatar">AM</span>
+        <span class="who">Alex Morgan<span>Administrator</span></span>
+      </div>
+      <div class="appbody">
+        <div class="apphead">
+          <div>
+            <h2>Invoice Management</h2>
+            <div class="sub">Manage the invoice lifecycle from generation to payment.</div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <span class="tab active">🏢 Agent Invoices</span>
+          <span class="tab">📄 Associate Invoices</span>
+          <span class="tab">🧾 Credit Notes</span>
+        </div>
+
+        <div class="filters">
+          <span class="pillsel">All Agents ▾</span>
+          <span class="pillsel">All Months ▾</span>
+          <span class="pillsel">2026 ▾</span>
+        </div>
+
+        <div class="invband">
+          <div class="top">
+            <div class="ttl">To Be Invoiced <span class="pc">42 properties</span></div>
+            <div style="display:flex;align-items:center;gap:16px">
+              <div class="amt">£12,525.00 <span>(£15,030.00 inc VAT)</span></div>
+              <span class="btn-primary">🧾 Generate Invoices</span>
+            </div>
+          </div>
+          <div class="invrow"><div class="nm">🏢 Bluebell Estates</div><div class="rt"><span class="pp">1 property</span><b>£325.00</b><span class="pp">(£390.00 inc VAT)</span></div></div>
+          <div class="invrow"><div class="nm">🏢 Hamilton &amp; Co (Cardiff)</div><div class="rt"><span class="pp">4 properties</span><b>£1,246.00</b><span class="pp">(£1,495.20 inc VAT)</span></div></div>
+          <div class="invrow"><div class="nm">🏢 Meridian Homes</div><div class="rt"><span class="pp">3 properties</span><b>£963.00</b><span class="pp">(£1,155.60 inc VAT)</span></div></div>
+          <div class="invrow"><div class="nm">🏢 Northgate Property</div><div class="rt"><span class="pp">2 properties</span><b>£640.00</b><span class="pp">(£768.00 inc VAT)</span></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <div class="eyebrow">Invoice management</div>
+      <h3>Get paid — without the month‑end scramble</h3>
+      <p>The moment a sale exchanges, it's queued for billing. Generate branded PDF invoices in one click, with VAT calculated, numbering handled and nothing slipping through the cracks. The admin that used to take days now takes minutes.</p>
+    </div>
+  </section>
+
+  <!-- ============ STEP 5 — CLOSE ============ -->
+  <section class="slide" data-step="5">
+    <div class="splash">
+      <div class="wordmark"><span class="markdot">◆</span> Momentum</div>
+      <h1>Everything your progression team needs — in one platform.</h1>
+      <p class="lead">Purpose‑built for sales progression. Faster exchanges, fewer fallthroughs, and an operation you can actually see.</p>
+
+      <div class="valgrid">
+        <div class="valcard"><div class="vi">📋</div><h4>Live pipeline visibility</h4><p>Every sale, every chain, every status — in real time.</p></div>
+        <div class="valcard"><div class="vi">📊</div><h4>Built‑in analytics</h4><p>A dozen reports ready the moment you log in.</p></div>
+        <div class="valcard"><div class="vi">🧾</div><h4>Automated invoicing</h4><p>One‑click branded invoices with VAT handled.</p></div>
+        <div class="valcard"><div class="vi">⚡</div><h4>Less admin</h4><p>Replace the spreadsheets, emails and manual chasing.</p></div>
+      </div>
+
+      <div class="cta-row">
+        <button class="book" onclick="restart()">↺ Replay the tour</button>
+        <span class="contact">Book a demo &nbsp;·&nbsp; hello@momentum.co.uk &nbsp;·&nbsp; momentum.co.uk</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- ============ CONTROLS ============ -->
+<div class="controls">
+  <button class="nav-btn" id="backBtn" onclick="prev()">← Back</button>
+  <div class="dots" id="dots"></div>
+  <span class="stepcount" id="stepcount"></span>
+  <button class="nav-btn primary" id="nextBtn" onclick="next()">Next →</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let cur = 0;
+
+  slides.forEach(s => {
+    const f = document.createElement('div');
+    f.className = 'fit';
+    while(s.firstChild) f.appendChild(s.firstChild);
+    s.appendChild(f);
+  });
+
+  const dotsWrap = document.getElementById('dots');
+  slides.forEach((_, i) => {
+    const d = document.createElement('span');
+    d.className = 'pdot';
+    d.onclick = () => go(i);
+    dotsWrap.appendChild(d);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  function fitSlide(){
+    const s = slides[cur];
+    const fit = s.querySelector('.fit');
+    if(!fit) return;
+    fit.style.transform = 'none';
+    s.style.height = 'auto';
+    const controlsH = document.querySelector('.controls').offsetHeight || 70;
+    const availH = window.innerHeight - controlsH - 36;
+    const natH = fit.scrollHeight;
+    const scale = Math.min(1, availH / natH);
+    fit.style.transform = 'scale(' + scale + ')';
+    s.style.height = Math.ceil(natH * scale) + 'px';
+  }
+
+  function render(){
+    slides.forEach((s,i)=>s.classList.toggle('active', i===cur));
+    dots.forEach((d,i)=>d.classList.toggle('on', i===cur));
+    document.getElementById('backBtn').disabled = cur===0;
+    document.getElementById('nextBtn').textContent = cur===total-1 ? 'Done ✓' : 'Next →';
+    document.getElementById('stepcount').textContent = (cur+1)+' / '+total;
+    window.scrollTo({top:0});
+    fitSlide();
+  }
+
+  window.addEventListener('resize', fitSlide);
+  window.addEventListener('load', fitSlide);
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fitSlide); }
+  function go(i){ cur = Math.max(0, Math.min(total-1, i)); render(); }
+  function next(){ if(cur<total-1) go(cur+1); }
+  function prev(){ if(cur>0) go(cur-1); }
+  function restart(){ go(0); }
+
+  document.addEventListener('keydown', e=>{
+    if(e.key==='ArrowRight'||e.key===' ') { e.preventDefault(); next(); }
+    if(e.key==='ArrowLeft') { e.preventDefault(); prev(); }
+  });
+
+  function toggleFs(){
+    if(!document.fullscreenElement){ document.documentElement.requestFullscreen?.(); }
+    else { document.exitFullscreen?.(); }
+  }
+
+  render();
+</script>
+</body>
+</html>
